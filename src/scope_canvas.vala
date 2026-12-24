@@ -12,6 +12,8 @@ namespace GnomeHantek {
 
         public double ch1_volts_per_div { get; set; default = 1.0; }
         public double ch2_volts_per_div { get; set; default = 1.0; }
+        public double ch1_probe_mult { get; set; default = 1.0; }
+        public double ch2_probe_mult { get; set; default = 1.0; }
         public double ch1_offset_divs { get; set; default = 0.0; }
         public double ch2_offset_divs { get; set; default = 0.0; }
 
@@ -115,8 +117,8 @@ namespace GnomeHantek {
                 cr.set_font_size (13.0);
                 cr.set_source_rgb (0.10, 0.12, 0.16);
                 string header_text = "GnomeHantek6022  |  CH1: %s/div  |  CH2: %s/div  |  Timebase: %s/div  |  Rate: %.2f MS/s".printf (
-                    format_voltage (ch1_volts_per_div),
-                    format_voltage (ch2_volts_per_div),
+                    format_voltage (ch1_volts_per_div * ch1_probe_mult),
+                    format_voltage (ch2_volts_per_div * ch2_probe_mult),
                     format_time (time_per_div_sec),
                     sample_rate_hz / 1e6
                 ).replace (",", ".");
@@ -157,7 +159,7 @@ namespace GnomeHantek {
                 for (int iy = 0; iy <= DIVS_Y; iy++) {
                     double y = margin_top + (plot_h / DIVS_Y) * iy;
                     double div_offset = (DIVS_Y / 2.0) - iy - ch1_offset_divs;
-                    double volts = div_offset * ch1_volts_per_div;
+                    double volts = div_offset * ch1_volts_per_div * ch1_probe_mult;
                     string label = format_voltage (volts);
                     cr.move_to (6.0, y + 4.0);
                     cr.show_text (label);
@@ -170,7 +172,7 @@ namespace GnomeHantek {
                 for (int iy = 0; iy <= DIVS_Y; iy++) {
                     double y = margin_top + (plot_h / DIVS_Y) * iy;
                     double div_offset = (DIVS_Y / 2.0) - iy - ch2_offset_divs;
-                    double volts = div_offset * ch2_volts_per_div;
+                    double volts = div_offset * ch2_volts_per_div * ch2_probe_mult;
                     string label = format_voltage (volts);
                     cr.move_to (margin_left + plot_w + 8.0, y + 4.0);
                     cr.show_text (label);
@@ -233,7 +235,7 @@ namespace GnomeHantek {
 
             /* Trigger edge tick mark outside plot border */
             if (show_trigger_line) {
-                double trig_v_div = (trigger_source == 0) ? ch1_volts_per_div : ch2_volts_per_div;
+                double trig_v_div = (trigger_source == 0) ? (ch1_volts_per_div * ch1_probe_mult) : (ch2_volts_per_div * ch2_probe_mult);
                 double trig_off = (trigger_source == 0) ? ch1_offset_divs : ch2_offset_divs;
                 double center_y = margin_top + plot_h / 2.0 - (trig_off * div_h);
                 double px_per_volt = div_h / trig_v_div;
@@ -262,7 +264,7 @@ namespace GnomeHantek {
 
             /* Trigger level indicator line */
             if (show_trigger_line) {
-                double trig_v_div = (trigger_source == 0) ? ch1_volts_per_div : ch2_volts_per_div;
+                double trig_v_div = (trigger_source == 0) ? (ch1_volts_per_div * ch1_probe_mult) : (ch2_volts_per_div * ch2_probe_mult);
                 double trig_off = (trigger_source == 0) ? ch1_offset_divs : ch2_offset_divs;
                 double center_y = margin_top + plot_h / 2.0 - (trig_off * (plot_h / DIVS_Y));
                 double px_per_volt = (plot_h / DIVS_Y) / trig_v_div;
@@ -280,12 +282,12 @@ namespace GnomeHantek {
             }
 
             if (ch1_enabled && ch1_buf != null && sample_count > start_idx + 1) {
-                draw_channel (cr, ch1_buf, sample_count, start_idx, ch1_volts_per_div, ch1_offset_divs,
+                draw_channel (cr, ch1_buf, sample_count, start_idx, ch1_volts_per_div, ch1_probe_mult, ch1_offset_divs,
                               margin_left, margin_top, plot_w, plot_h, ch1_r, ch1_g, ch1_b);
             }
 
             if (ch2_enabled && ch2_buf != null && sample_count > start_idx + 1) {
-                draw_channel (cr, ch2_buf, sample_count, start_idx, ch2_volts_per_div, ch2_offset_divs,
+                draw_channel (cr, ch2_buf, sample_count, start_idx, ch2_volts_per_div, ch2_probe_mult, ch2_offset_divs,
                               margin_left, margin_top, plot_w, plot_h, ch2_r, ch2_g, ch2_b);
             }
 
@@ -327,7 +329,7 @@ namespace GnomeHantek {
             if (ch1_enabled && ch1_buf != null && sample_count > start_idx + 2) {
                 if (refresh_text || cached_ch1_stats == "") {
                     cached_ch1_stats = compute_channel_stats (
-                        "CH1", ch1_buf, sample_count, start_idx, ch1_volts_per_div,
+                        "CH1", ch1_buf, sample_count, start_idx, ch1_volts_per_div, ch1_probe_mult,
                         ref ema_vpp1, ref ema_max1, ref ema_min1, ref ema_freq1, ref ema_init1
                     );
                 }
@@ -340,7 +342,7 @@ namespace GnomeHantek {
             if (ch2_enabled && ch2_buf != null && sample_count > start_idx + 2) {
                 if (refresh_text || cached_ch2_stats == "") {
                     cached_ch2_stats = compute_channel_stats (
-                        "CH2", ch2_buf, sample_count, start_idx, ch2_volts_per_div,
+                        "CH2", ch2_buf, sample_count, start_idx, ch2_volts_per_div, ch2_probe_mult,
                         ref ema_vpp2, ref ema_max2, ref ema_min2, ref ema_freq2, ref ema_init2
                     );
                 }
@@ -351,7 +353,7 @@ namespace GnomeHantek {
         }
 
         private string compute_channel_stats (string name, double[] samples, int total_len, int start_idx,
-                                              double volts_per_div,
+                                              double volts_per_div, double probe_mult,
                                               ref double ema_vpp, ref double ema_max,
                                               ref double ema_min, ref double ema_freq, ref bool ema_init) {
             double total_time = DIVS_X * time_per_div_sec;
@@ -361,7 +363,7 @@ namespace GnomeHantek {
             double vmin = double.INFINITY;
             double vmax = -double.INFINITY;
             for (int i = start_idx; i < end_idx; i++) {
-                double v = samples[i];
+                double v = samples[i] * probe_mult;
                 if (v < vmin) vmin = v;
                 if (v > vmax) vmax = v;
             }
@@ -370,7 +372,7 @@ namespace GnomeHantek {
 
             /* Estimate frequency only when signal amplitude exceeds ADC noise floor */
             double inst_freq = 0.0;
-            double min_sig = double.max (0.04, volts_per_div * 0.08);
+            double min_sig = double.max (0.04 * probe_mult, volts_per_div * probe_mult * 0.08);
             if (vpp > min_sig) {
                 double hyst = vpp * 0.15;
                 bool above = samples[start_idx] > mid;
@@ -399,7 +401,7 @@ namespace GnomeHantek {
             }
 
             /* Apply exponential moving average (EMA) unless signal jumped significantly */
-            if (!ema_init || Math.fabs (vpp - ema_vpp) > volts_per_div * 0.5) {
+            if (!ema_init || Math.fabs (vpp - ema_vpp) > volts_per_div * probe_mult * 0.5) {
                 ema_vpp = vpp;
                 ema_max = vmax;
                 ema_min = vmin;
@@ -427,6 +429,7 @@ namespace GnomeHantek {
         private int find_trigger_index (out bool triggered) {
             triggered = false;
             unowned double[]? src = (trigger_source == 0) ? ch1_buf : ch2_buf;
+            double mult = (trigger_source == 0) ? ch1_probe_mult : ch2_probe_mult;
             if (src == null || sample_count < 4) return 0;
 
             double total_time = DIVS_X * time_per_div_sec;
@@ -435,8 +438,8 @@ namespace GnomeHantek {
             if (max_search <= 1) return 0;
 
             for (int i = 1; i < max_search; i++) {
-                double prev = src[i - 1];
-                double curr = src[i];
+                double prev = src[i - 1] * mult;
+                double curr = src[i] * mult;
                 if (trigger_rising) {
                     if (prev < trigger_level_volts && curr >= trigger_level_volts) {
                         triggered = true;
@@ -453,7 +456,7 @@ namespace GnomeHantek {
         }
 
         private void draw_channel (Context cr, double[] samples, int total_len, int start_idx,
-                                   double volts_per_div, double offset_divs,
+                                   double volts_per_div, double probe_mult, double offset_divs,
                                    double left, double top, double width, double height,
                                    double r, double g, double b) {
             double total_time = DIVS_X * time_per_div_sec;
@@ -474,7 +477,7 @@ namespace GnomeHantek {
             for (int i = 0; i < count; i++) {
                 double x = left + ((double) i / visible_samples) * width;
                 if (x > left + width) x = left + width;
-                double y = center_y - (samples[start_idx + i] * px_per_volt);
+                double y = center_y - ((samples[start_idx + i] * probe_mult) * px_per_volt);
                 if (i == 0) {
                     cr.move_to (x, y);
                 } else {

@@ -59,6 +59,10 @@ namespace GnomeHantek {
                 "Each channel has its own vertical scale (20 mV/div to 5 V/div) and vertical position offset (-4.00 to +4.00 div). CH1 voltage labels appear on the left axis; CH2 voltage labels appear on the right axis."
             ));
             controls_group.add (make_info_row (
+                "Probe Attenuation Multiplier  [1x / 10x]",
+                "Select '10x' when using a 10:1 attenuated probe (such as 12 V automotive battery/sensor signals up to +/-50 V). Voltage axes, trigger threshold, automatic Vpp/Max/Min readouts, and PNG export labels automatically scale by 10x."
+            ));
+            controls_group.add (make_info_row (
                 "GND Reference Markers &amp; Zero Reset [0]",
                 "Colored triangles on the left (CH1) and right (CH2) borders indicate each channel's 0 V ground reference level. Click the '0' button next to any Offset or Trigger spinbox to reset it to 0.00."
             ));

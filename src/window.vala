@@ -18,6 +18,8 @@ namespace GnomeHantek {
         private string theme_pref = "system";
         private int sidebar_width = 310;
         private string config_path;
+        private int ch1_probe_idx = 0;
+        private int ch2_probe_idx = 0;
         private double[] cal_ch1 = { 128.0, 128.0, 128.0, 128.0 };
         private double[] cal_ch2 = { 128.0, 128.0, 128.0, 128.0 };
 
@@ -56,7 +58,7 @@ namespace GnomeHantek {
                 application: app,
                 title: "GnomeHantek6022",
                 default_width: 1200,
-                default_height: 820,
+                default_height: 860,
                 width_request: 780,
                 height_request: 520
             );
@@ -138,6 +140,8 @@ namespace GnomeHantek {
 
             canvas = new ScopeCanvas ();
             canvas.width_request = MIN_CANVAS_WIDTH;
+            canvas.ch1_probe_mult = (ch1_probe_idx == 1) ? 10.0 : 1.0;
+            canvas.ch2_probe_mult = (ch2_probe_idx == 1) ? 10.0 : 1.0;
             paned.set_start_child (canvas);
 
             var scrolled = new Gtk.ScrolledWindow ();
@@ -289,6 +293,12 @@ namespace GnomeHantek {
                     double[] z2 = kf.get_double_list ("Calibration", "ch2_zero");
                     if (z2.length == 4) cal_ch2 = z2;
                 }
+                if (kf.has_key ("Probes", "ch1_probe_idx")) {
+                    ch1_probe_idx = kf.get_integer ("Probes", "ch1_probe_idx").clamp (0, 1);
+                }
+                if (kf.has_key ("Probes", "ch2_probe_idx")) {
+                    ch2_probe_idx = kf.get_integer ("Probes", "ch2_probe_idx").clamp (0, 1);
+                }
             } catch (Error e) {
                 /* First run or unreadable config */
             }
@@ -312,6 +322,8 @@ namespace GnomeHantek {
             }
             kf.set_double_list ("Calibration", "ch1_zero", cal_ch1);
             kf.set_double_list ("Calibration", "ch2_zero", cal_ch2);
+            kf.set_integer ("Probes", "ch1_probe_idx", ch1_probe_idx);
+            kf.set_integer ("Probes", "ch2_probe_idx", ch2_probe_idx);
 
             try {
                 FileUtils.set_contents (config_path, kf.to_data ());
@@ -455,6 +467,15 @@ namespace GnomeHantek {
             });
             box.append (make_labeled_row ("Scale", ch1_volt_dd));
 
+            var ch1_probe_dd = new Gtk.DropDown.from_strings ({ "1x", "10x" });
+            ch1_probe_dd.selected = ch1_probe_idx;
+            ch1_probe_dd.notify["selected"].connect (() => {
+                ch1_probe_idx = (int) ch1_probe_dd.selected;
+                canvas.ch1_probe_mult = (ch1_probe_idx == 1) ? 10.0 : 1.0;
+                canvas.queue_draw ();
+            });
+            box.append (make_labeled_row ("Probe", ch1_probe_dd));
+
             var ch1_off_spin = new Gtk.SpinButton.with_range (-4.0, 4.0, 0.25);
             ch1_off_spin.digits = 2;
             ch1_off_spin.value = 0.0;
@@ -486,6 +507,15 @@ namespace GnomeHantek {
             });
             box.append (make_labeled_row ("Scale", ch2_volt_dd));
 
+            var ch2_probe_dd = new Gtk.DropDown.from_strings ({ "1x", "10x" });
+            ch2_probe_dd.selected = ch2_probe_idx;
+            ch2_probe_dd.notify["selected"].connect (() => {
+                ch2_probe_idx = (int) ch2_probe_dd.selected;
+                canvas.ch2_probe_mult = (ch2_probe_idx == 1) ? 10.0 : 1.0;
+                canvas.queue_draw ();
+            });
+            box.append (make_labeled_row ("Probe", ch2_probe_dd));
+
             var ch2_off_spin = new Gtk.SpinButton.with_range (-4.0, 4.0, 0.25);
             ch2_off_spin.digits = 2;
             ch2_off_spin.value = 0.0;
@@ -516,7 +546,7 @@ namespace GnomeHantek {
             });
             box.append (make_labeled_row ("Edge", trig_edge_dd));
 
-            var trig_lvl_spin = new Gtk.SpinButton.with_range (-10.0, 10.0, 0.1);
+            var trig_lvl_spin = new Gtk.SpinButton.with_range (-50.0, 50.0, 0.2);
             trig_lvl_spin.digits = 2;
             trig_lvl_spin.value = 0.0;
             trig_lvl_spin.value_changed.connect (() => {
