@@ -4,6 +4,10 @@ A native GNOME GTK4 / Libadwaita oscilloscope application for Hantek 6022BE / 60
 
 ![GnomeHantek6022 Main Window](screenshots/main-window.png)
 
+### Print-Ready PNG Export (`F12`)
+
+![GnomeHantek6022 Print-Ready Export](screenshots/export-sample.png)
+
 ## Features
 
 - Dual-Channel Live Capture (CH1 and CH2) with independent V/div scales (20 mV/div to 5 V/div) and vertical offsets.
