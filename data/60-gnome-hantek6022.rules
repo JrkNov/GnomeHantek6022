@@ -1,0 +1,5 @@
+# Hantek 6022BE/BL USB Oscilloscope (Cold bootloader state -> RAM firmware upload)
+SUBSYSTEM=="usb", ATTR{idVendor}=="04b4", ATTR{idProduct}=="6022", MODE="0660", TAG+="uaccess"
+
+# Hantek 6022BE/BL USB Oscilloscope (Warm state after firmware upload)
+SUBSYSTEM=="usb", ATTR{idVendor}=="04b5", ATTR{idProduct}=="6022", MODE="0660", TAG+="uaccess"

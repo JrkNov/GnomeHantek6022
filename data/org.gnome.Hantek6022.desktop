@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=GnomeHantek6022
+GenericName=USB Oscilloscope
+Comment=Native GNOME GTK4 oscilloscope application for Hantek 6022BE/BL
+Exec=gnome-hantek6022
+Icon=org.gnome.Hantek6022
+Terminal=false
+Type=Application
+Categories=Development;Electronics;Engineering;Science;GTK;
+Keywords=oscilloscope;hantek;6022be;6022bl;usb;electronics;signal;
+StartupNotify=true

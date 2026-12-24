@@ -1,0 +1,14 @@
+Format: https://debian.org
+Upstream-Name: gnome-hantek6022
+
+Files: *
+Copyright: 2026 GnomeHantek6022 Contributors
+License: GPL-3.0-or-later
+
+Files: firmware/dso6022be-firmware.hex
+Copyright: Hantek6022API / OpenHantek6022 Contributors
+License: GPL-3.0-or-later
+
+License: GPL-3.0-or-later
+ On Debian systems, the complete text of the GNU General Public License
+ version 3 can be found in `/usr/share/common-licenses/GPL-3'.

@@ -1,0 +1,22 @@
+Source: gnome-hantek6022
+Section: electronics
+Priority: optional
+Maintainer: GnomeHantek6022 Contributors <noreply@example.org>
+Build-Depends: debhelper-compat (= 13),
+               meson (>= 0.60),
+               ninja-build,
+               valac,
+               libgtk-4-dev (>= 4.10),
+               libadwaita-1-dev (>= 1.4),
+               libusb-1.0-0-dev (>= 1.0.22)
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+
+Package: gnome-hantek6022
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Native GNOME GTK4 oscilloscope for Hantek 6022BE/BL
+ A native GNOME GTK4 and Libadwaita oscilloscope application for Hantek
+ 6022BE and 6022BL USB digital storage oscilloscopes. Includes automatic
+ FX2LP RAM firmware upload, udev permissions, dual-channel acquisition,
+ trigger locking, zero baseline calibration, and print-ready PNG export.

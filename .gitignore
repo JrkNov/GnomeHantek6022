@@ -1,0 +1,9 @@
+builddir/
+deb_dist/
+*.deb
+*.buildinfo
+*.changes
+debian/.debhelper/
+debian/files
+debian/gnome-hantek6022/
+debian/gnome-hantek6022.substvars
