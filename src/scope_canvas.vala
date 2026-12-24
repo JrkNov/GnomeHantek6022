@@ -50,6 +50,14 @@ namespace GnomeHantek {
             set_draw_func (draw_scope);
         }
 
+        public void reset_stats () {
+            ema_init1 = false;
+            ema_init2 = false;
+            last_stats_update_us = 0;
+            cached_ch1_stats = "";
+            cached_ch2_stats = "";
+        }
+
         /* Zero-copy buffer binding to avoid heap allocations on every frame */
         public void update_buffers (double[] ch1, double[] ch2, int count) {
             this.ch1_buf = ch1;

@@ -117,7 +117,11 @@ namespace GnomeHantek {
             sim_switch.can_focus = false;
             sim_switch.valign = Gtk.Align.CENTER;
             sim_switch.notify["active"].connect (() => {
+                engine.set_ch1_volts_per_div (canvas.ch1_volts_per_div);
+                engine.set_ch2_volts_per_div (canvas.ch2_volts_per_div);
+                engine.set_sample_rate (canvas.sample_rate_hz);
                 engine.set_simulator (sim_switch.active);
+                canvas.reset_stats ();
                 canvas.update_buffers (ch1_buf, ch2_buf, 0);
                 canvas.queue_draw ();
                 update_device_status ();
@@ -463,6 +467,7 @@ namespace GnomeHantek {
             ch1_volt_dd.notify["selected"].connect (() => {
                 canvas.ch1_volts_per_div = VOLT_STEPS[ch1_volt_dd.selected];
                 engine.set_ch1_volts_per_div (canvas.ch1_volts_per_div);
+                canvas.reset_stats ();
                 canvas.queue_draw ();
             });
             box.append (make_labeled_row ("Scale", ch1_volt_dd));
@@ -472,6 +477,7 @@ namespace GnomeHantek {
             ch1_probe_dd.notify["selected"].connect (() => {
                 ch1_probe_idx = (int) ch1_probe_dd.selected;
                 canvas.ch1_probe_mult = (ch1_probe_idx == 1) ? 10.0 : 1.0;
+                canvas.reset_stats ();
                 canvas.queue_draw ();
             });
             box.append (make_labeled_row ("Probe", ch1_probe_dd));
@@ -503,6 +509,7 @@ namespace GnomeHantek {
             ch2_volt_dd.notify["selected"].connect (() => {
                 canvas.ch2_volts_per_div = VOLT_STEPS[ch2_volt_dd.selected];
                 engine.set_ch2_volts_per_div (canvas.ch2_volts_per_div);
+                canvas.reset_stats ();
                 canvas.queue_draw ();
             });
             box.append (make_labeled_row ("Scale", ch2_volt_dd));
@@ -512,6 +519,7 @@ namespace GnomeHantek {
             ch2_probe_dd.notify["selected"].connect (() => {
                 ch2_probe_idx = (int) ch2_probe_dd.selected;
                 canvas.ch2_probe_mult = (ch2_probe_idx == 1) ? 10.0 : 1.0;
+                canvas.reset_stats ();
                 canvas.queue_draw ();
             });
             box.append (make_labeled_row ("Probe", ch2_probe_dd));
