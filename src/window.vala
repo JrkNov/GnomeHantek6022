@@ -383,7 +383,7 @@ namespace GnomeHantek {
             var about = new Adw.AboutDialog ();
             about.application_name = "GnomeHantek6022";
             about.application_icon = "org.gnome.Hantek6022";
-            about.version = "0.1.0";
+            about.version = "0.1.1";
             about.developer_name = "GnomeHantek6022 Contributors";
             about.license_type = Gtk.License.GPL_3_0;
             about.comments = "A native GNOME GTK4 / Libadwaita oscilloscope application for Hantek 6022BE/BL USB oscilloscopes.";
